@@ -24,7 +24,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request)
     {
-        if (await _userRepository.ExistsByEmailAsync(request.Email))
+        if (await _userRepository.ExistsAsync(request.Email, null))
         {
             throw new Exception("El usuario con ese email ya existe.");
         }

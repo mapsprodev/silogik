@@ -9,7 +9,5 @@ public class User
     public string? LastName { get; set; }
     public int RoleId { get; set; }
     public DateTime CreatedAt { get; set; }
-    
-    // Propiedad de navegación (opcional con Dapper, pero útil para modelar)
     public Role? Role { get; set; }
 }

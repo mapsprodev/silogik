@@ -2,7 +2,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Silogik.MAPS.Application;
+using Silogik.MAPS.Application.Interfaces;
+using Silogik.MAPS.Application.Services;
+using Silogik.MAPS.Domain.Interfaces;
 using Silogik.MAPS.Infrastructure;
+using Silogik.MAPS.Infrastructure.Persistence.Repositories;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +37,18 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!))
     };
 });
+
+
+// ====== INYECCIÓN DE DEPENDENCIAS ======
+
+// Servicios de aplicación
+builder.Services.AddScoped<ISolicitudPrestamoService, SolicitudPrestamoService>();
+builder.Services.AddScoped<IAprobacionService, AprobacionService>();
+
+// Repositorios (Domain/Application ports)
+builder.Services.AddScoped<ISolicitudPrestamoRepository, SolicitudPrestamoRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -75,11 +91,14 @@ builder.Services.AddSwaggerGen(c =>
 // Definir política CORS
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowVueApp",
-        builder => builder
-            .WithOrigins("http://localhost:5173") // Puerto por defecto de Vite
-            .AllowAnyMethod()
-            .AllowAnyHeader());
+
+    options.AddPolicy("allowAngular",
+           policy => policy
+               .WithOrigins("http://localhost:4200")
+               .AllowAnyHeader()
+               .AllowAnyMethod()
+               .AllowCredentials());
+
 });
 
 var app = builder.Build();
@@ -93,10 +112,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-
 // Activar los Middlewares de Auth
 app.UseAuthentication(); //Identifica quién es el usuario
 app.UseAuthorization();  //Verifica si tiene permisos
+
+app.UseCors("allowAngular");
 
 app.MapControllers();
 

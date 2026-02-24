@@ -57,6 +57,6 @@ public class AuthController : ControllerBase
     [Authorize(Roles = "Admin")]
     public IActionResult TestAdmin()
     {
-        return Ok(new { message = "¡Bienvenido Admin! Tienes permisos elevados." });
+        return Ok(new { message = "¡Bienvenido Admin! Tienes permisos de admin." });
     }
 }

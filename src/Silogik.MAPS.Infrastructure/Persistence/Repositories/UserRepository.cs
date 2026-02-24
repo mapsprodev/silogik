@@ -31,14 +31,30 @@ public class UserRepository : IUserRepository
         return result.FirstOrDefault();
     }
 
-    public async Task<bool> ExistsByEmailAsync(string email)
+    public async Task<User?> GetByIdAsync(int usuarioId)
+    {
+        using var connection = _dbFactory.CreateConnection();
+
+        var parameters = new { p_id = usuarioId };
+
+        var result = await connection.QueryFunctionAsync<User, Role, User>(
+            StoredProcedures.Users.GetById,
+            (user, role) => { user.Role = role; return user; },
+            parameters,
+            splitOn: "Id_Role"
+        );
+
+        return result.FirstOrDefault();
+    }
+
+
+    public async Task<bool> ExistsAsync(string? email, int? usuarioId)
     {
 
         using var connection = _dbFactory.CreateConnection();
 
-        var parameters = new { p_email = email }; 
-        var sql = $"SELECT {StoredProcedures.Users.Exists}(@p_email)";
-
+        var parameters = new { p_email = email, p_usuarioId = usuarioId }; 
+        
         var exists = await connection.ExecuteFunctionScalarAsync<bool>(
             StoredProcedures.Users.Exists,
             parameters
@@ -67,4 +83,5 @@ public class UserRepository : IUserRepository
 
         return newId;
     }
+
 }
